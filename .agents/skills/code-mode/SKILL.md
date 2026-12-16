@@ -7,6 +7,8 @@ description: Choose and implement bounded programmatic tool calling for multi-st
 
 Separate the decision a person needs from the repetitive work needed to support it.
 
+When working in a project, read its `CODE_MODE.md` if present. Apply the relevant workflow and preserve all stricter project permissions, tests, reviews and release gates.
+
 ## Choose the task
 
 - **Assess** when asked what would benefit, when onboarding a project, or when scope is unclear. Read applicable project instructions, manifests, the relevant tool definitions, one representative call path and its tests. Avoid secret files. Name the best candidate with file references, current behavior, risk, and one measurable experiment. Leave the project unchanged.
