@@ -1,0 +1,14 @@
+{
+  "name": "code-mode-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Codex skill and read-only examples for programmatic tool calling",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "demo": "node examples/github/review.mjs",
+    "adopt": "node bin/adopt.mjs",
+    "compare": "node bin/compare.mjs"
+  }
+}

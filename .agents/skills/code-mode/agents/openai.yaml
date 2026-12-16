@@ -1,0 +1,6 @@
+interface:
+  display_name: "Code Mode"
+  short_description: "Assess and test bounded multi-tool workflows"
+  default_prompt: "Use $code-mode to inspect this project read-only and recommend one measurable pilot with evidence, limits and a rollback plan."
+policy:
+  allow_implicit_invocation: true

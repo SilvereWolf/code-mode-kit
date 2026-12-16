@@ -1,0 +1,48 @@
+{
+  "repo": "example/demo",
+  "sha": "0123456789abcdef0123456789abcdef01234567",
+  "runs": {
+    "total_count": 2,
+    "workflow_runs": [
+      {
+        "id": 101, "run_attempt": 2, "name": "Build and test",
+        "repository": { "full_name": "example/demo" },
+        "head_sha": "0123456789abcdef0123456789abcdef01234567",
+        "status": "completed", "conclusion": "failure"
+      },
+      {
+        "id": 102, "run_attempt": 1, "name": "Style",
+        "repository": { "full_name": "example/demo" },
+        "head_sha": "0123456789abcdef0123456789abcdef01234567",
+        "status": "completed", "conclusion": "success"
+      }
+    ]
+  },
+  "jobs": {
+    "101": {
+      "total_count": 2,
+      "jobs": [
+        {
+          "id": 301, "run_id": 101, "run_attempt": 2, "name": "Build",
+          "head_sha": "0123456789abcdef0123456789abcdef01234567",
+          "status": "completed", "conclusion": "success"
+        },
+        {
+          "id": 302, "run_id": 101, "run_attempt": 2, "name": "Integration tests",
+          "head_sha": "0123456789abcdef0123456789abcdef01234567",
+          "status": "completed", "conclusion": "failure"
+        }
+      ]
+    },
+    "102": {
+      "total_count": 1,
+      "jobs": [
+        {
+          "id": 303, "run_id": 102, "run_attempt": 1, "name": "Lint",
+          "head_sha": "0123456789abcdef0123456789abcdef01234567",
+          "status": "completed", "conclusion": "success"
+        }
+      ]
+    }
+  }
+}

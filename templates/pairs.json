@@ -1,0 +1,14 @@
+[
+  {
+    "id": "synthetic-failure",
+    "expected": { "failed": ["lint"], "missing": ["ui"], "sources": ["fixture-11"] },
+    "direct": {
+      "evidence": { "failed": ["lint"], "missing": ["ui"], "sources": ["fixture-11"] },
+      "metrics": { "calls": 2, "modelTurns": 3, "elapsedMs": 2200, "totalTokens": 1300 }
+    },
+    "candidate": {
+      "evidence": { "failed": ["lint"], "missing": ["ui"], "sources": ["fixture-11"] },
+      "metrics": { "calls": 2, "modelTurns": 2, "elapsedMs": 1750, "totalTokens": 920 }
+    }
+  }
+]
