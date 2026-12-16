@@ -1,46 +1,53 @@
 # Code Mode Kit
 
-Use the same read-only workflow with Codex, Claude Code and Gemini CLI. The skill helps an agent decide when to batch tool calls, use a tested function or write a program in a restricted runtime. The installer adds instructions and a pilot guide. It grants no permissions and makes no API calls.
+Two complementary skills for Codex, Claude Code and Gemini CLI. Use either on its own or combine them for a larger task.
+
+- **[Adaptive Retrieval](.agents/skills/adaptive-retrieval/SKILL.md)** chooses the smallest set of authorized sources that can answer every part of a question.
+- **[Code Mode](.agents/skills/code-mode/SKILL.md)** decides how to process that evidence, from a direct lookup to a tested function or a bounded program.
+
+The local installer copies instructions, a pilot guide and client metadata for each selected skill. It grants no permissions, builds no index, makes no API calls and leaves application logic unchanged.
 
 | Goal | Start here |
 | --- | --- |
-| Make the skill available in every project on this computer | [Install once](#install-once) |
+| Make both skills available in every project on this computer | [Install once](#install-once) |
 | Share a version with your team or a project template | [Install in one project](#install-in-one-project) |
 | Use ChatGPT, Claude or Gemini in a browser | [Copy the instructions](docs/chat-instructions.md) or [set up a chat project](docs/providers.md#chatgpt-claude-and-gemini-apps) |
 | Connect an application to all three model providers | [Shared function example](examples/providers/README.md) and [adoption guide](docs/adoption.md) |
-| Upload the skill to Claude | [code-mode.zip](packages/code-mode.zip) · [Upload instructions](docs/providers.md#chatgpt-claude-and-gemini-apps) |
+| Upload each skill to Claude | [adaptive-retrieval.zip](packages/adaptive-retrieval.zip) · [code-mode.zip](packages/code-mode.zip) · [Upload instructions](docs/providers.md#chatgpt-claude-and-gemini-apps) |
 | Find the first eight project pilots | [Pilot guide and pull requests](docs/pilots.md) |
 | Assess quality, time and cost | [Measure a pilot](docs/measurement.md) |
 | Understand MCP, tool discovery and permissions | [Architecture and sources](docs/architecture.md) |
 
 ## Try it in two minutes
 
-Use Node.js 22 or later. If you already have this checkout, start in its root and skip cloning. The tests and demo work offline without package installation or credentials.
+Use Node.js 22 or later. If you already have this checkout, start in its root and skip cloning. The tests and demos work offline without package installation or credentials.
 
 ```sh
 git clone https://github.com/SilvereWolf/code-mode-kit.git
 cd code-mode-kit
 node --test
+node examples/retrieval/demo.mjs
 node examples/providers/review.mjs
 ```
 
-Look for a failed `lint` check and a missing `ui` check. All three [API adapters](examples/providers/README.md) use the same local comparison. This demo runs the comparison alone. The tests exercise each adapter with simulated responses.
+The [retrieval demo](examples/retrieval/README.md) shows why a stale graph leads to a partial scan when allowed and a stop when access is missing. The [provider demo](examples/providers/README.md) runs one local comparison. Look for a failed `lint` check and a missing `ui` check. The tests exercise each provider adapter with simulated responses.
 
 ## Install once
 
-Preview, install and verify the skill for current and future projects on one computer.
+For a fresh personal install across current and future projects on one computer, preview, install and verify. If you already have Code Mode, [upgrade both skills](#maintain-the-installation).
 
 ```sh
-node bin/adopt.mjs --user --provider all
-node bin/adopt.mjs --user --provider all --apply
-node bin/adopt.mjs --user --provider all --check
+node bin/adopt.mjs --user --provider all --skill all
+node bin/adopt.mjs --user --provider all --skill all --apply
+node bin/adopt.mjs --user --provider all --skill all --check
 ```
 
-Expect **two Current messages**. Codex and Gemini CLI share `~/.agents/skills/code-mode/`. Claude Code uses `~/.claude/skills/code-mode/`. For a single client, replace `all` with `codex` (default), `gemini` or `claude`. Changes to the shared path affect both clients.
+Expect **four `Current` messages**. Each skill occupies two folders. Codex and Gemini CLI share `~/.agents/skills/` and Claude Code uses `~/.claude/skills/`. To install selectively, choose `--skill code-mode` (default) or `--skill adaptive-retrieval` and `--provider codex` (default), `gemini` or `claude`.
 
-Check discovery in the target project. Start with `$code-mode` in Codex or `/code-mode` in Claude Code. In Gemini CLI, use `/skills reload` and `/skills list`, then ask for the code-mode skill. [Provider setup](docs/providers.md) covers workspace trust, account settings and scope differences.
+Try these two requests in order. See [provider setup](docs/providers.md) for client invocation and discovery checks.
 
-> Inspect this project read-only. Find one stage where large results or repeated tool calls cost time. Cite the call site and tests. Compare simpler options, recommend a pilot and explain how to measure it. Leave all files unchanged.
+1. **Adaptive Retrieval** — Where is this project's release check defined, who calls it and why was it changed? Cite the revision and flag any missing rationale. Read only.
+2. **Code Mode** — Using those sources, compare observed and required checks for that revision. Keep failures and missing evidence separate. Show source IDs and leave the project unchanged.
 
 ## Install in one project
 
@@ -48,27 +55,28 @@ For a project-specific installation, use an existing project root or an empty di
 
 ```sh
 project="../my-project"
-node bin/adopt.mjs --target "$project" --provider all
-node bin/adopt.mjs --target "$project" --provider all --apply
-node bin/adopt.mjs --target "$project" --provider all --check
+node bin/adopt.mjs --target "$project" --provider all --skill all
+node bin/adopt.mjs --target "$project" --provider all --skill all --apply
+node bin/adopt.mjs --target "$project" --provider all --skill all --check
 ```
 
-Review `.agents/skills/code-mode/` and `.claude/skills/code-mode/`, including their hidden checksum receipts, before committing through your normal review process. Choose one scope where possible to avoid conflicting versions.
+Review both skill folders under `.agents/skills/` and `.claude/skills/`, including their hidden checksum receipts, before committing through your normal review process. Choose one scope where possible to avoid conflicting versions.
 
-The installer leaves application code, existing instructions, dependencies and other skills untouched. The [skill](.agents/skills/code-mode/SKILL.md) reads the target project's `CODE_MODE.md` when present. To document a pilot, record the allowed reads, evidence, tests and rollback there. An optional [instructions fragment](templates/AGENTS.fragment.md) is available for manual integration.
+The installer leaves application code, existing instructions, dependencies and other skills untouched. Both skills read the target project's `CODE_MODE.md` when present. To document a pilot, record the allowed reads, evidence, tests and rollback there. An optional [instructions fragment](templates/AGENTS.fragment.md) is available for manual integration.
 
 ## Maintain the installation
 
-Review changes to the kit before updating copies. From a clean checkout, use `git pull --ff-only` or switch to a reviewed commit. Match the scope and provider from the original install. Substitute `--target "../my-project"` for `--user` for a project copy.
+To upgrade from Code Mode alone, review the new kit revision. In a clean checkout, use `git pull --ff-only` or switch to the reviewed commit. These commands refresh existing managed copies and add the missing skill. To update a project copy, substitute `--target "../my-project"` for `--user`. Keep your original provider selection unless adding more clients.
 
-| Command | Effect |
-| --- | --- |
-| `node bin/adopt.mjs --user --provider all` | Preview only |
-| `node bin/adopt.mjs --user --provider all --check` | Exit 0 for current, 1 for missing or outdated, 2 for a conflict or error |
-| `node bin/adopt.mjs --user --provider all --apply --update` | Install or update unchanged managed copies |
-| `node bin/adopt.mjs --user --provider all --remove` | Remove unchanged managed copies and leave application changes alone |
+```sh
+node bin/adopt.mjs --user --provider all --skill all
+node bin/adopt.mjs --user --provider all --skill all --apply --update
+node bin/adopt.mjs --user --provider all --skill all --check
+```
 
-If a copy is unmanaged, locally edited or linked, the installer stops. Compare your changes manually and preserve any custom work before deciding how to reconcile it. Use trusted, reviewed checkouts and avoid concurrent edits during installation.
+A check exits 0 for current, 1 for missing or outdated, and 2 for a conflict or error. If a copy is unmanaged, locally edited or linked, the installer stops. Preserve custom work and resolve conflicts manually. Avoid concurrent edits.
+
+To remove both unchanged personal installations, run `node bin/adopt.mjs --user --provider all --skill all --remove`. To keep Code Mode, use `--skill adaptive-retrieval` instead. Removing instructions leaves application changes intact.
 
 ## Explore the examples
 

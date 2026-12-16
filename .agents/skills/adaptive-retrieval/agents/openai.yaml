@@ -1,0 +1,6 @@
+interface:
+  display_name: "Adaptive Retrieval"
+  short_description: "Choose evidence for the entire question"
+  default_prompt: "Use $adaptive-retrieval to answer the whole question from the smallest permitted set of sources. Cite the evidence and identify missing facts."
+policy:
+  allow_implicit_invocation: true

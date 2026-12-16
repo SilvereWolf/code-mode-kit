@@ -1,54 +1,44 @@
-# Use Code Mode with Codex, Claude and Gemini
+# Use both skills with Codex, Claude and Gemini
 
-Choose how you work. The local installer adds the skill to coding tools. A chat project can use the same instructions. An application calls its own tools through an authorized adapter. Each option has a different verification step.
+[Adaptive Retrieval](../.agents/skills/adaptive-retrieval/SKILL.md) selects sources. [Code Mode](../.agents/skills/code-mode/SKILL.md) coordinates the work. Use them independently or ask the [paired questions](chat-instructions.md#try-the-pair). Pick the setup that matches where you work.
 
 ## Coding tools
 
-From the kit root, use Node.js 22 or later. These commands preview, install and check both personal directories for all three clients. They require no API keys or package downloads.
+From the kit root, use Node.js 22 or later. These commands preview, install and check both skills. No API credentials or package downloads are required.
 
 ```sh
-node bin/adopt.mjs --user --provider all
-node bin/adopt.mjs --user --provider all --apply
-node bin/adopt.mjs --user --provider all --check
+node bin/adopt.mjs --user --provider all --skill all
+node bin/adopt.mjs --user --provider all --skill all --apply
+node bin/adopt.mjs --user --provider all --skill all --check
 ```
 
-For a single project or a team template, replace `--user` with `--target "../my-project"` in those commands. The target directory must already exist. For a shared project, review both skill folders and their checksum receipts in version control. The kit's own source is protected against self-installation.
+For an existing installation, use `--apply --update` in the second command to refresh managed copies and add missing ones. For one project, replace `--user` with `--target "../my-project"` in all three commands. The target must be an existing directory outside the kit's own skill tree. The installer refuses the kit root itself.
 
-| Client | Provider flag | Project path | Verify in the client |
+| Client | Provider flag | Project directory | Verify discovery |
 | --- | --- | --- | --- |
-| [Codex](https://developers.openai.com/codex/skills/) | `--provider codex` (default) | `.agents/skills/code-mode/` | Invoke `$code-mode` with the question below |
-| [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) | `--provider gemini` | `.agents/skills/code-mode/` | In a trusted project, run `/skills reload` and `/skills list`. Ask Gemini to use the code-mode skill |
-| [Claude Code](https://code.claude.com/docs/en/skills) | `--provider claude` | `.claude/skills/code-mode/` | Type `/code-mode` followed by the question |
+| [Codex](https://developers.openai.com/codex/skills/) | `--provider codex` (default) | `.agents/skills/` | Try `$adaptive-retrieval` then `$code-mode` |
+| [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) | `--provider gemini` | `.agents/skills/` | In a trusted project, run `/skills reload` and `/skills list`. Ask for each skill by name |
+| [Claude Code](https://code.claude.com/docs/en/skills) | `--provider claude` | `.claude/skills/` | Try `/adaptive-retrieval` then `/code-mode` |
 
-> Read this project without editing it. Which one task would benefit most from a bounded program? Cite the existing call site, identify a simpler alternative and name the evidence needed to prove an improvement.
+Expect **four `Current` messages** for both skills across the two directories. For one skill, select `--skill code-mode` (default) or `--skill adaptive-retrieval`. A personal install uses those directories relative to your home. Codex and Gemini CLI share a path, so changes for either affect both. Claude Code can prefer a personal copy over a project copy, Gemini CLI gives the workspace priority and Codex can show both.
 
-A personal install uses those same paths relative to your home directory. **Two Current messages for three clients are expected.** Gemini CLI recognizes the shared Codex path. Installing, updating or removing either shared provider affects both. Use one scope when practical. Claude Code can prefer a personal copy over a project copy, Gemini CLI gives the workspace priority and Codex can show both.
-
-The installer checks the selected destinations before changes and rejects local edits, unmanaged copies, same-name Gemini skills in `.gemini/skills` or conflicting Claude commands. For updates, review the new kit revision and use `--apply --update`. To remove an unchanged installation, use `--remove` with the original scope and provider. The installer does not change host settings, workspace trust, credentials or application logic. A successful `--check` verifies file content only. Confirm discovery in the clients you use.
+The installer checks selected destinations for local edits, unmanaged copies, same-name Gemini skills in `.gemini/skills` and conflicting Claude commands. It copies instructions, a reference guide, metadata and a checksum receipt. A successful `--check` verifies file content only. Confirm discovery in the clients you use. For removal, see [maintenance](../README.md#maintain-the-installation).
 
 ## ChatGPT, Claude and Gemini apps
 
-The installer operates locally. It cannot change account settings or make private files available to a web session. Use only material authorized for that service. The [skill body](../.agents/skills/code-mode/SKILL.md) begins at the Code Mode heading, after the YAML metadata. The [pilot guide](../.agents/skills/code-mode/references/pilot.md) supplies the referenced checklist.
+Local installation leaves account settings, permissions and remote sessions untouched. Use only material authorized for each service. Choose the [separate chat instructions](chat-instructions.md) and optionally provide the [retrieval checklist](../.agents/skills/adaptive-retrieval/references/pilot.md) or [execution checklist](../.agents/skills/code-mode/references/pilot.md).
 
-- **[ChatGPT](https://help.openai.com/en/articles/10169521)** — Open a Project and add the skill body to Project instructions. Add the pilot guide as project context. If your workspace already exposes Code Mode through Skills, select it directly.
-- **[Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)** — Where custom skills are enabled, upload a ZIP containing the single top-level `code-mode/` folder via Plugins or Customize → Skills. Make the archive from the canonical folder below. Review which files will be shared.
-- **[Gemini](https://support.google.com/gemini/answer/15146780?hl=en)** — In the web app, create a Gem. Paste the skill body into Instructions. Add the pilot guide as Knowledge if supported. Save the Gem and test it in a new chat.
+- **[ChatGPT](https://help.openai.com/en/articles/10169521)** — Open a Project and add one or both blocks to Project instructions. Add the relevant checklist as project context. If your workspace already exposes either skill, select it directly.
+- **[Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)** — Where custom skills are enabled, download [adaptive-retrieval.zip](../packages/adaptive-retrieval.zip) and [code-mode.zip](../packages/code-mode.zip). Review each archive and upload them separately via Plugins or Customize → Skills.
+- **[Gemini](https://support.google.com/gemini/answer/15146780?hl=en)** — In the web app, create a Gem. Paste one or both blocks into Instructions. Add the checklist as Knowledge if supported. Save and test the Gem.
 
-For Claude, download [code-mode.zip](../packages/code-mode.zip) using GitHub’s download button. To rebuild it from the canonical files, run `python3 bin/package_skill.py` from the kit root. Verify the archive with `python3 bin/package_skill.py --check`.
+Each upload archive contains one skill's `SKILL.md` and `references/pilot.md`. Run `python3 bin/package_skill.py --check` from the kit root to verify both. Maintainers can rebuild them with `python3 bin/package_skill.py`.
 
-For Claude's optional account upload, the following macOS or Linux commands create a fresh archive with two explicitly named files. Run them from the kit root with `zip` installed. The last line prints its location.
-
-```sh
-archive_dir="$(mktemp -d)" &&
-  (cd .agents/skills && zip -q "$archive_dir/code-mode.zip" code-mode/SKILL.md code-mode/references/pilot.md) &&
-  printf '%s\n' "$archive_dir/code-mode.zip"
-```
-
-If project instructions or skill upload are unavailable, paste the skill body and pilot guide directly into a chat. Provide a small sanitized example and ask the assistant which tools it actually used. Check that it distinguishes facts, missing evidence and proposed actions. Instructions alone grant no repository access, sandbox or API entitlement.
+If customization is unavailable, paste the instructions directly into a chat. Try the paired questions and confirm the assistant reports only the tools and evidence it actually used.
 
 ## AI inside your application
 
-Start with one trusted function that filters and validates data inside your own application. Give the model a compact result with scope, sources, exceptions and explicit gaps. A stable function can serve every provider. Keep authorization, limits and result validation in the host.
+Try the [offline retrieval demo](../examples/retrieval/README.md) and the [shared provider example](../examples/providers/README.md). Start with one trusted function that filters and validates data inside your own application. Give the model a compact result with scope, sources, exceptions and explicit gaps. A stable function can serve every provider. Keep authorization, limits and result validation in the host.
 
 | API | Route to evaluate |
 | --- | --- |

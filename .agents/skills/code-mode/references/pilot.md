@@ -18,6 +18,12 @@ Example for a build check, using fictional data:
 
 Return an explicit gap when identity, page completeness, schema, freshness or source access cannot be verified. For sensitive records, keep a short reference in the result and resolve it only within the authorized environment.
 
+## Test the retrieval decision
+
+Pair an exact question such as “Where is schedule defined?” with “Where is schedule defined and why was it changed?” The first can finish with a verified location. The second needs evidence for the reason or an explicit gap. Keep the original question with the evidence until every part is accounted for.
+
+For “What calls schedule?”, try a current graph, a stale graph and no graph. Record which sources were checked and which supported the answer. A text search may miss indirect calls. Repeat with search permission removed and confirm the fallback stops. Treat any new index, model or external service as a separate project decision.
+
 ## Integrate one stage
 
 1. Identify the existing call site, tool registration, permission checks, retry logic, result parser and tests. Preserve the current entry point.

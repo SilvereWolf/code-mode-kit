@@ -1,6 +1,6 @@
 ---
 name: code-mode
-description: Choose and implement bounded programmatic tool calling for multi-step reads, fan-out across APIs, large structured responses, and repeatable evidence checks. Use for Code Mode adoption, workflow audits or benchmarks. Prefer direct calls for single lookups and tested functions for fixed logic. This skill grants no access.
+description: Choose a retrieval method and implement bounded programmatic tool calling for multi-step reads, fan-out across APIs, large structured responses, and repeatable evidence checks. Use for Code Mode adoption, workflow audits or benchmarks. Prefer direct calls for single lookups and tested functions for fixed logic. This skill grants no access.
 ---
 
 # Code Mode
@@ -14,6 +14,12 @@ When working in a project, read its `CODE_MODE.md` if present. Apply the relevan
 - **Assess** when asked what would benefit, when onboarding a project, or when scope is unclear. Read applicable project instructions, manifests, the relevant tool definitions, one representative call path and its tests. Avoid secret files. Name the best candidate with file references, current behavior, risk, and one measurable experiment. Leave the project unchanged.
 - **Run** when asked to gather evidence. Stay within the authorized data sources. Use the smallest existing read path that answers the question. Report missing access, partial results and stale evidence.
 - **Implement** only when asked to change a project. Agree with the existing architecture, runtime, privacy boundaries and review gates. Modify one stage at a time and preserve the direct path as a fallback. Follow [the pilot guide](references/pilot.md).
+
+## Choose evidence for the whole question
+
+- Read a small, approved document directly when it fits the budget. For one exact fact, prefer a targeted lookup with a source reference.
+- For relationships, check an existing graph or index against the project and revision. Verify links against the source. If the index is missing, stale or incomplete, disclose the gap and use only an already permitted fallback.
+- Keep every part of a compound question. Gather a bounded set of cited excerpts for review. A location alone cannot explain why something changed. Check permission separately before expanding scope or sending evidence to a model.
 
 ## Pick the simplest approach for each stage
 

@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
-  copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync,
+  copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync,
   rmSync, symlinkSync, writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -239,4 +239,145 @@ test('rejects invalid provider selection and nested host directories', t => {
     mkdirSync(join(project, folder))
     run(2, '--target', join(project, folder), '--apply')
   }
+})
+
+const retrieval = 'adaptive-retrieval'
+const both = ['--skill', 'all', '--provider', 'all']
+
+function twoSkills(t) {
+  const setup = fixture(t)
+  const second = join(setup.tmp, '.agents', 'skills', retrieval)
+  cpSync(setup.source, second, { recursive: true })
+  writeFileSync(join(second, 'SKILL.md'), 'retrieval one')
+  return { ...setup, second }
+}
+
+test('default and explicit skill selection manage only the selected copy', t => {
+  const { project, dest, adopt } = twoSkills(t)
+  const other = join(project, '.agents', 'skills', retrieval)
+  adopt(0, '--apply')
+  assert.equal(existsSync(other), false)
+  adopt(0, '--skill', 'code-mode', '--check')
+  adopt(1, '--skill', retrieval, '--check')
+  adopt(0, '--provider', 'gemini', '--skill', retrieval, '--apply')
+  assert.equal(readFileSync(join(other, 'SKILL.md'), 'utf8'), 'retrieval one')
+  adopt(0, '--remove')
+  assert.equal(existsSync(dest), false)
+  adopt(0, '--skill', retrieval, '--check')
+  adopt(0, '--skill', retrieval, '--remove')
+  assert.equal(existsSync(other), false)
+})
+
+test('all skills and providers preview, update and remove four user copies together', t => {
+  const { home, source, second, run } = twoSkills(t)
+  const all = (status, ...args) => run(status, '--user', ...both, ...args)
+  assert.equal(all(0).match(/Would install/g)?.length, 4)
+  all(1, '--check')
+  assert.deepEqual(readdirSync(home), [])
+  run(0, '--user', '--apply')
+  writeFileSync(join(source, 'SKILL.md'), 'version two')
+  all(1, '--apply')
+  assert.equal(existsSync(join(home, '.claude')), false)
+  assert.equal(existsSync(join(home, '.agents', 'skills', retrieval)), false)
+  all(0, '--apply', '--update')
+  writeFileSync(join(second, 'SKILL.md'), 'retrieval two')
+  assert.equal(all(1, '--check').match(/Outdated/g)?.length, 2)
+  all(0, '--apply', '--update')
+  assert.equal(all(0, '--check').match(/Current/g)?.length, 4)
+  for (const host of ['.agents', '.claude']) {
+    const skills = join(home, host, 'skills')
+    assert.equal(readFileSync(join(skills, 'code-mode', 'SKILL.md'), 'utf8'), 'version two')
+    assert.equal(readFileSync(join(skills, retrieval, 'SKILL.md'), 'utf8'), 'retrieval two')
+  }
+  assert.equal(existsSync(join(home, '.gemini')), false)
+  rmSync(second, { recursive: true })
+  assert.equal(all(0, '--remove').match(/Removed/g)?.length, 4)
+  assert.equal(all(0, '--remove').match(/Already absent/g)?.length, 4)
+})
+
+test('unknown, repeated and path-like skill names cannot select an install or removal target', t => {
+  const { project, adopt } = twoSkills(t)
+  for (const value of ['constructor', 'unknown', '../code-mode', 'code-mode/..', '/tmp', '']) {
+    adopt(2, '--skill=' + value, '--remove')
+    adopt(2, '--skill=' + value, '--apply')
+  }
+  adopt(2, '--skill', 'all', '--skill', retrieval, '--apply')
+  assert.deepEqual(readdirSync(project), [])
+})
+
+test('the second manifest and provider conflicts are checked before either skill is written', t => {
+  const { project, second, dest, adopt } = twoSkills(t)
+  const blocked = () => {
+    adopt(2, ...both, '--apply', '--update')
+    assert.equal(existsSync(dest), false)
+  }
+  const extra = join(second, '.env')
+  writeFileSync(extra, 'private')
+  blocked()
+  rmSync(extra)
+  const command = join(project, '.claude', 'commands', retrieval + '.md')
+  mkdirSync(join(project, '.claude', 'commands'), { recursive: true })
+  writeFileSync(command, 'legacy')
+  blocked()
+  rmSync(command)
+  const legacy = join(project, '.gemini', 'skills', retrieval)
+  mkdirSync(legacy, { recursive: true })
+  blocked()
+  rmSync(legacy, { recursive: true })
+  const other = join(project, '.claude', 'skills', retrieval)
+  mkdirSync(other, { recursive: true })
+  blocked()
+  rmSync(other, { recursive: true })
+  symlinkSync(second, other, 'dir')
+  blocked()
+  rmSync(other)
+  adopt(0, ...both, '--apply')
+})
+
+test('a local edit to the second skill blocks all replacements and removals', t => {
+  const { source, dest, project, adopt } = twoSkills(t)
+  adopt(0, ...both, '--apply')
+  const file = join(project, '.claude', 'skills', retrieval, 'references', 'pilot.md')
+  writeFileSync(file, 'local')
+  writeFileSync(join(source, 'SKILL.md'), 'version two')
+  for (const args of [['--check'], ['--apply', '--update'], ['--remove']]) {
+    assert.match(adopt(2, ...both, ...args), /Local changes/)
+    assert.equal(readFileSync(join(dest, 'SKILL.md'), 'utf8'), 'version one')
+    assert.equal(readFileSync(file, 'utf8'), 'local')
+  }
+})
+
+test('a late rename failure restores all four original copies and receipts', t => {
+  const { tmp, project, source, second, adopt } = twoSkills(t)
+  adopt(0, ...both, '--apply')
+  writeFileSync(join(source, 'SKILL.md'), 'version two')
+  writeFileSync(join(second, 'SKILL.md'), 'retrieval two')
+
+  // Only the isolated CLI child sees this simulated filesystem failure.
+  // Three copies are already replaced when the fourth installation fails.
+  const fault = `
+    import fs from 'node:fs'
+    import { syncBuiltinESMExports } from 'node:module'
+    import { basename } from 'node:path'
+    const rename = fs.renameSync
+    let installs = 0
+    fs.renameSync = (from, to) => {
+      if (basename(from) === 'next' && ++installs === 4) throw new Error('simulated rename failure')
+      return rename(from, to)
+    }
+    syncBuiltinESMExports()
+  `
+  const result = spawnSync(process.execPath, [
+    '--import', 'data:text/javascript,' + encodeURIComponent(fault), join(tmp, 'bin', 'adopt.mjs'),
+    '--target', project, ...both, '--apply', '--update',
+  ], { encoding: 'utf8' })
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /simulated rename failure/)
+  for (const host of ['.agents', '.claude']) {
+    const skills = join(project, host, 'skills')
+    assert.deepEqual(readdirSync(skills).sort(), [retrieval, 'code-mode'])
+    assert.equal(readFileSync(join(skills, 'code-mode', 'SKILL.md'), 'utf8'), 'version one')
+    assert.equal(readFileSync(join(skills, retrieval, 'SKILL.md'), 'utf8'), 'retrieval one')
+  }
+  assert.equal(adopt(1, ...both, '--check').match(/Outdated/g)?.length, 4)
 })

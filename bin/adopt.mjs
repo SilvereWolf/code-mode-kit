@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 
 const kit = fileURLToPath(new URL('..', import.meta.url))
-const source = join(kit, '.agents', 'skills', 'code-mode')
+const skillNames = ['code-mode', 'adaptive-retrieval']
 const manifest = ['SKILL.md', 'agents/openai.yaml', 'references/pilot.md']
 const receipt = '.code-mode-kit.sha256'
 // Gemini CLI and Codex both discover .agents/skills. Never install two copies there.
@@ -20,7 +20,7 @@ const locations = {
   claude: ['.claude'],
   all: ['.agents', '.claude'],
 }
-const usage = 'node bin/adopt.mjs (--target PATH | --user) [--provider codex|gemini|claude|all] [--apply [--update] | --check | --remove]'
+const usage = 'node bin/adopt.mjs (--target PATH | --user) [--provider codex|gemini|claude|all] [--skill code-mode|adaptive-retrieval|all] [--apply [--update] | --check | --remove]'
 const stat = path => lstatSync(path, { throwIfNoEntry: false })
 const fail = message => { throw new Error(message) }
 
@@ -31,7 +31,7 @@ function directory(path) {
 }
 
 // Check each directory before descending. Ignored files count as extras too.
-function validateSource() {
+function validateSource(source) {
   if (!directory(dirname(dirname(source))) || !directory(dirname(source))) fail('Missing source skill')
   const dirs = ['agents', 'references']
   for (const dir of ['.', ...dirs]) {
@@ -75,7 +75,7 @@ function verifiedDigest(path) {
   return actual
 }
 
-function prepare(dest, installed, desired) {
+function prepare({ source, dest, installed, desired }) {
   const parent = dirname(dest)
   mkdirSync(parent, { recursive: true })
   const work = mkdtempSync(join(parent, '.code-mode-'))
@@ -91,7 +91,7 @@ function prepare(dest, installed, desired) {
       writeFileSync(join(next, receipt), desired, { flag: 'wx' })
       verifiedDigest(next)
     }
-    return { dest, installed, work, next, old }
+    return { dest, installed, desired, work, next, old }
   } catch (error) {
     rmSync(work, { recursive: true })
     throw error
@@ -99,12 +99,12 @@ function prepare(dest, installed, desired) {
 }
 
 // Stage every destination before replacing any installed copy.
-function change(plans, desired) {
+function change(plans) {
   const stages = []
   try {
-    for (const { dest, installed } of plans) stages.push(prepare(dest, installed, desired))
+    for (const plan of plans) stages.push(prepare(plan))
     for (const stage of stages) {
-      const { dest, installed, old, next } = stage
+      const { dest, installed, desired, old, next } = stage
       if (installed) {
         renameSync(dest, old)
         if (verifiedDigest(old) !== installed) fail('Skill changed during operation')
@@ -117,7 +117,7 @@ function change(plans, desired) {
     }
   } catch (error) {
     const retained = []
-    for (const { dest, applied, next, old, work } of stages.reverse()) {
+    for (const { dest, desired, applied, next, old, work } of stages.reverse()) {
       try {
         if (applied) {
           if (verifiedDigest(dest) !== desired) fail('Concurrent edit')
@@ -141,16 +141,20 @@ function change(plans, desired) {
 function main() {
   const flag = { type: 'boolean' }
   const { values, tokens } = parseArgs({
-    options: { target: { type: 'string' }, provider: { type: 'string' }, user: flag, apply: flag, check: flag, remove: flag, update: flag, help: flag },
+    options: {
+      target: { type: 'string' }, provider: { type: 'string' }, skill: { type: 'string' },
+      user: flag, apply: flag, check: flag, remove: flag, update: flag, help: flag,
+    },
     tokens: true,
   })
   if (values.help) {
-    console.log(usage, '\nDry run by default. Codex (default) and Gemini CLI share .agents/skills. Claude Code uses .claude/skills. Use --provider all for both locations.')
+    console.log(usage, '\nDry run by default. The default skill is code-mode. Use --skill all for both skills. Codex (default) and Gemini CLI share .agents/skills. Claude Code uses .claude/skills. Use --provider all for both locations.')
     return 0
   }
-  const { target, user, apply, check, remove, update, provider = 'codex' } = values
+  const { target, user, apply, check, remove, update, provider = 'codex', skill = 'code-mode' } = values
   if ((!user && !target?.trim()) || tokens.filter(t => ['user', 'target'].includes(t.name)).length !== 1 ||
       !Object.hasOwn(locations, provider) || tokens.filter(t => t.name === 'provider').length > 1 ||
+      (skill !== 'all' && !skillNames.includes(skill)) || tokens.filter(t => t.name === 'skill').length > 1 ||
       [apply, check, remove].filter(Boolean).length > 1 || (update && !apply)) fail(usage)
 
   const path = resolve(user ? homedir() : target)
@@ -166,25 +170,30 @@ function main() {
       root.split(sep).some(part => ['.agents', '.codex', '.claude', '.gemini', '.git'].includes(part.toLowerCase()))) {
     fail(`Choose a project root, refusing ${root}`)
   }
-  if (!remove) validateSource()
-  const desired = remove ? null : digest(source)
-  const plans = locations[provider].map(folder => {
-    const agents = join(root, folder)
-    const skills = join(agents, 'skills')
-    const dest = join(skills, 'code-mode')
-    const installed = directory(agents) && directory(skills) && directory(dest) ? verifiedDigest(dest) : null
-    if (!remove) {
-      const alternate = folder === '.agents'
-        ? join(root, '.gemini', 'skills', 'code-mode')
-        : join(root, '.claude', 'commands', 'code-mode.md')
-      if (stat(alternate)) fail(`Conflicting skill or command at ${alternate}. Review manually before installing.`)
-    }
-    return { dest, installed }
+  // Preflight every selected skill and provider before staging a single transaction.
+  const selected = skill === 'all' ? skillNames : [skill]
+  const plans = selected.flatMap(name => {
+    const source = join(kit, '.agents', 'skills', name)
+    if (!remove) validateSource(source)
+    const desired = remove ? null : digest(source)
+    return locations[provider].map(folder => {
+      const agents = join(root, folder)
+      const skills = join(agents, 'skills')
+      const dest = join(skills, name)
+      const installed = directory(agents) && directory(skills) && directory(dest) ? verifiedDigest(dest) : null
+      if (!remove) {
+        const alternate = folder === '.agents'
+          ? join(root, '.gemini', 'skills', name)
+          : join(root, '.claude', 'commands', name + '.md')
+        if (stat(alternate)) fail(`Conflicting skill or command at ${alternate}. Review manually before installing.`)
+      }
+      return { source, dest, installed, desired }
+    })
   })
-  const pending = plans.filter(p => p.installed !== desired)
+  const pending = plans.filter(p => p.installed !== p.desired)
   const blocked = apply && !update && pending.some(p => p.installed)
-  if (!blocked && (apply || remove)) change(pending, desired)
-  for (const { dest, installed } of plans) {
+  if (!blocked && (apply || remove)) change(pending)
+  for (const { dest, installed, desired } of plans) {
     let label
     if (installed === desired) label = remove ? 'Already absent' : 'Current'
     else if (remove) label = 'Removed'
