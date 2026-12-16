@@ -34,6 +34,8 @@ The installer operates locally. It cannot change account settings or make privat
 - **[Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)** — Where custom skills are enabled, upload a ZIP containing the single top-level `code-mode/` folder via Plugins or Customize → Skills. Make the archive from the canonical folder below. Review which files will be shared.
 - **[Gemini](https://support.google.com/gemini/answer/15146780?hl=en)** — In the web app, create a Gem. Paste the skill body into Instructions. Add the pilot guide as Knowledge if supported. Save the Gem and test it in a new chat.
 
+For Claude, download [code-mode.zip](../packages/code-mode.zip) using GitHub’s download button. To rebuild it from the canonical files, run `python3 bin/package_skill.py` from the kit root. Verify the archive with `python3 bin/package_skill.py --check`.
+
 For Claude's optional account upload, the following macOS or Linux commands create a fresh archive with two explicitly named files. Run them from the kit root with `zip` installed. The last line prints its location.
 
 ```sh

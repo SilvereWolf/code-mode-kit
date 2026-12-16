@@ -8,6 +8,8 @@ Use the same read-only workflow with Codex, Claude Code and Gemini CLI. The skil
 | Share a version with your team or a project template | [Install in one project](#install-in-one-project) |
 | Use ChatGPT, Claude or Gemini in a browser | [Copy the instructions](docs/chat-instructions.md) or [set up a chat project](docs/providers.md#chatgpt-claude-and-gemini-apps) |
 | Connect an application to all three model providers | [Shared function example](examples/providers/README.md) and [adoption guide](docs/adoption.md) |
+| Upload the skill to Claude | [code-mode.zip](packages/code-mode.zip) · [Upload instructions](docs/providers.md#chatgpt-claude-and-gemini-apps) |
+| Find the first eight project pilots | [Pilot guide and pull requests](docs/pilots.md) |
 | Assess quality, time and cost | [Measure a pilot](docs/measurement.md) |
 | Understand MCP, tool discovery and permissions | [Architecture and sources](docs/architecture.md) |
 
@@ -71,6 +73,7 @@ If a copy is unmanaged, locally edited or linked, the installer stops. Compare y
 ## Explore the examples
 
 - [Gemini, Claude and OpenAI](examples/providers/README.md) exposes one reviewed function through three provider APIs. The application validates every call and compares the answer to the evidence.
+- [Cover Band Studio](examples/cover-band-studio/README.md) checks a song catalog offline and separates repeated metadata from conflicting IDs.
 - [GitHub Actions](examples/github/README.md) collects failures for a commit. It uses synthetic data by default and supports optional live, read-only checks via the GitHub CLI.
 - [OpenAI Responses API](examples/openai/README.md) demonstrates a hosted model-written program with two narrowly scoped fixture tools. The default command previews the input and expected output offline.
 - [Evidence comparison](docs/measurement.md) checks both routes against an independently reviewed answer before reporting changes in cost, time, calls or tokens. The supplied numbers are fictional.
