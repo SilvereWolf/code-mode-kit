@@ -1,0 +1,39 @@
+{
+  "scope": {
+    "project": "mercury-tutorial",
+    "revision": "r-43"
+  },
+  "ticket": "NATIVE-17",
+  "nextStep": "Verify Reduce Motion in the installed app.",
+  "refs": [
+    {
+      "id": "spec-17",
+      "kind": "spec",
+      "required": true,
+      "revision": "spec-3"
+    },
+    {
+      "id": "decision-2",
+      "kind": "adr",
+      "required": true,
+      "revision": "adr-2"
+    },
+    {
+      "id": "ci-432",
+      "kind": "evidence",
+      "required": false,
+      "revision": "run-432"
+    }
+  ],
+  "checks": [
+    {
+      "id": "ANIM-01",
+      "state": "failed",
+      "source": "ci-432"
+    },
+    {
+      "id": "ANIM-02",
+      "state": "unknown"
+    }
+  ]
+}
