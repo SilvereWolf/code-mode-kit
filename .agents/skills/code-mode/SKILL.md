@@ -38,6 +38,10 @@ When working in a project, read its `CODE_MODE.md` if present. Apply the relevan
 - Return a compact result with scope, coverage, findings, exceptions, stable source references, gaps and measured counters. Separate fact from interpretation. Do not equate complete coverage with success, or a green CI step with independent approval.
 - Verify decisive claims against the source before acting. Stop on missing authority or unverified evidence. Never silently fall back to broader access.
 
+## Hand off a slice to a fresh worker
+
+Before switching threads or compacting a long task, save the ticket ID, pinned project revision, authorized references for the approved spec and any binding ADR, last check states (including failures and unknowns), and next safe step. Give the worker only that handoff, not the conversation. Recheck access and revision at every source read. Missing, stale, denied or revoked required evidence stops work; optional gaps stay visible. A byte cap is not a token guarantee. If using the Code Mode Kit checkout, see `docs/fresh-context.md` and the offline `bin/handoff.mjs` validator.
+
 ## Report
 
 Lead with the finding or change, evidence links and unresolved gaps. Include the observed method and useful metrics. Distinguish payload bytes, billed tokens, latency and external requests. For adoption or optimization requests, compare against the simplest baseline on matched inputs. Use [the pilot guide](references/pilot.md) for acceptance tests and rollback.

@@ -15,6 +15,7 @@ The local installer copies instructions, a pilot guide and client metadata for e
 | Connect an application to all three model providers | [Shared function example](examples/providers/README.md) and [adoption guide](docs/adoption.md) |
 | Upload each skill to Claude | [adaptive-retrieval.zip](packages/adaptive-retrieval.zip) · [code-mode.zip](packages/code-mode.zip) · [Upload instructions](docs/providers.md#chatgpt-claude-and-gemini-apps) |
 | Find the first eight project pilots | [Pilot guide and pull requests](docs/pilots.md) |
+| Continue one ticket in a fresh context window | [Bounded handoff](docs/fresh-context.md) |
 | Assess quality, time and cost | [Measure a pilot](docs/measurement.md) |
 | Understand MCP, tool discovery and permissions | [Architecture and sources](docs/architecture.md) |
 

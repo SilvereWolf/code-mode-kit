@@ -1,0 +1,39 @@
+{
+  "scope": {
+    "project": "mercury-tutorial",
+    "revision": "r-43"
+  },
+  "now": "2026-12-19T20:00:00Z",
+  "observations": [
+    {
+      "id": "spec-17",
+      "scope": {
+        "project": "mercury-tutorial",
+        "revision": "spec-3"
+      },
+      "state": "authorized",
+      "checkedAt": "2026-12-19T19:58:00Z",
+      "expiresAt": "2026-12-19T20:01:00Z"
+    },
+    {
+      "id": "decision-2",
+      "scope": {
+        "project": "mercury-tutorial",
+        "revision": "adr-2"
+      },
+      "state": "authorized",
+      "checkedAt": "2026-12-19T19:58:00Z",
+      "expiresAt": "2026-12-19T20:01:00Z"
+    },
+    {
+      "id": "ci-432",
+      "scope": {
+        "project": "mercury-tutorial",
+        "revision": "run-432"
+      },
+      "state": "authorized",
+      "checkedAt": "2026-12-19T19:58:00Z",
+      "expiresAt": "2026-12-19T20:01:00Z"
+    }
+  ]
+}
